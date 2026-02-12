@@ -242,18 +242,22 @@ inline dmrs_information make_dmrs_info_dedicated(const pusch_time_domain_resourc
   dmrs.dmrs_scrambling_id = pci;
   dmrs.low_papr_dmrs      = false;
   dmrs.n_scid             = false;
-  // TODO: Derive antenna port mapping based on PUSCH-Config and other DMRS configuration parameters.
-  // Since in our configuration transformPrecoder=disabled, dmrs-Type=1, maxLength=1, rank = 1, we refer to
-  // Table 7.3.1.1.2-8 in TS 38.212.
+  // Derive antenna port mapping based on number of layers.
+  // For transformPrecoder=disabled, dmrs-Type=1, maxLength=1, refer to Table 7.3.1.1.2-8 in TS 38.212.
   // Number of DMRS CDM groups without data indicates whether PUSCH is multiplexed with DMRS or not.
   // For DMRS configuration type 1:
   //    num_dmrs_cdm_grps_no_data = 1 (multiplexing of DMRS and PUSCH).
   //    num_dmrs_cdm_grps_no_data = 2 (no multiplexing of DMRS and PUSCH).
   dmrs.num_dmrs_cdm_grps_no_data = 2;
-  // Port 1000.
-  // Since we are setting num_dmrs_cdm_grps_no_data = 2 it corresponds to row 3 in Table 7.3.1.1.2-8 in TS 38.212.
+  // Set DM-RS ports according to the number of layers.
+  // With num_dmrs_cdm_grps_no_data = 2, Table 7.3.1.1.2-8 in TS 38.212:
+  //   1 layer: port 0 (port 1000).
+  //   2 layers: ports 0, 1 (ports 1000, 1001).
   dmrs.dmrs_ports.resize(12);
   dmrs.dmrs_ports.set(0);
+  if (nof_layers >= 2) {
+    dmrs.dmrs_ports.set(1);
+  }
 
   return dmrs;
 }

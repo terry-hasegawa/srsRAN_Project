@@ -37,7 +37,7 @@ constexpr unsigned CELL_ID = 0U;
 constexpr unsigned PRACH_NOF_PORTS = 1U;
 
 /// [Implementation defined] Maximum number of layers for PUSCH.
-constexpr unsigned PUSCH_MAX_NOF_LAYERS = 1U;
+constexpr unsigned PUSCH_MAX_NOF_LAYERS = 2U;
 
 /// [Implementation defined] Maximum number of cells supported by the split 6 O-DU low.
 constexpr unsigned NOF_CELLS_SUPPORTED = 1U;

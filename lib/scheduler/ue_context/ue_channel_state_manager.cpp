@@ -22,6 +22,7 @@
 
 #include "ue_channel_state_manager.h"
 #include "srsran/srslog/srslog.h"
+#include <cmath>
 
 using namespace srsran;
 
@@ -93,7 +94,31 @@ void ue_channel_state_manager::update_srs_channel_matrix(const srs_channel_matri
 
 unsigned ue_channel_state_manager::get_nof_ul_layers() const
 {
-  return 1;
+  // If no SRS-based TPMI information is available, fall back to single layer.
+  if (!last_pusch_tpmi_select_info.has_value()) {
+    return 1;
+  }
+
+  const auto& tpmi_info      = last_pusch_tpmi_select_info.value();
+  unsigned    max_nof_layers  = tpmi_info.get_max_nof_layers();
+
+  if (max_nof_layers < 2) {
+    return 1;
+  }
+
+  // Compare spectral efficiency between 1 and 2 layers using per-layer SINR.
+  // SE approximation: sum_i log2(1 + sinr_linear_i).
+  const auto& info_1layer = tpmi_info.get_tpmi_select(1);
+  const auto& info_2layer = tpmi_info.get_tpmi_select(2);
+
+  float se_1layer = std::log2(1.0f + std::pow(10.0f, info_1layer.sinr_dB_layer[0] / 10.0f));
+
+  float se_2layer = 0.0f;
+  for (float sinr_dB : info_2layer.sinr_dB_layer) {
+    se_2layer += std::log2(1.0f + std::pow(10.0f, sinr_dB / 10.0f));
+  }
+
+  return (se_2layer > se_1layer) ? 2 : 1;
 }
 
 #endif // SRSRAN_HAS_ENTERPRISE

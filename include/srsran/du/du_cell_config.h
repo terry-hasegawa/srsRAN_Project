@@ -144,7 +144,7 @@ struct du_cell_config {
   bool ul_harq_mode_b = false;
 
   /// PUSCH Maximum of transmission layers. Limits the PUSCH maximum rank the UE is configured with.
-  unsigned pusch_max_nof_layers = 1;
+  unsigned pusch_max_nof_layers = 2;
 
   /// Whether contention-free random access is enabled for this cell.
   bool cfra_enabled = true;

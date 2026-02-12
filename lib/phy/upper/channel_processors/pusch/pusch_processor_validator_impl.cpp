@@ -58,7 +58,7 @@ error_type<std::string> pusch_processor_validator_impl::is_valid(const pusch_pro
         ce_dims.nof_prb));
   }
 
-  // The implementation only works with a single transmit layer.
+  // The number of transmit layers must not exceed the configured maximum.
   if (pdu.nof_tx_layers > ce_dims.nof_tx_layers) {
     return make_unexpected(fmt::format("The number of transmit layers (i.e., {}) is out of the range {}.",
                                        pdu.nof_tx_layers,
